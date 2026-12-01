@@ -30,7 +30,7 @@
 | 0 | Cover + GenAI statement | Names, course, date; disclosure (annex) | to do |
 | 1 | Introduction and objective | Company, game objective (min. total cost over 10 years), approach | draft possible after lecture 20 |
 | 2 | Company context | Carware: ATO, 24/7, 50 k€/h; channels 50/25/25; functions (Table 1); assets (Fig. 2); stocks; suppliers and external services (electricity Eldy, logistics LP, maintenance); current practices: cold site for IT/OT | data available (case §2–3, §7) |
-| 3 | **Business Impact Analysis** | Slide 20 table filled in (hourly simulation), MTPD at the 26 M€ threshold, sensitivity on penalties, RTO vs current capability | **draft ready**: `BIA/BIA_slide20.md` + `BIA/BIA_carware_slide20.xlsx` + `BIA/bia_sim.py` |
+| 3 | **Business Impact Analysis** | Slide 20 table in € with the professor's formulas (simulation as a check), MTPD at the 26 M€ threshold, sensitivity on penalties, RTO vs current capability | **done (draft for review)**: `BIA/BIA_part1.md` (+ PDF) + `BIA/BIA_carware_slide20.xlsx` |
 | 4 | Threats and exposure | Ransomware 25 %/year (IT+OT 100 %, 3 M€ fine, no decryption), DDoS 40 %/year (IT 60 %, OT 30 %, 12 h); damages and recovery times (case Tables 7–9); external services (RTO/RLO) | data available (case §5–7) |
 | 5 | Strategy design | Options considered → chosen; parameters; why (cost/benefit vs BIA loss); insurance yes/no + deductible/cap; what we accepted ("do nothing") and why | lecture 20 |
 | 6 | Simulation results | Total cost broken down (investment, premiums, losses), compared with the baseline (no investment), any iterations and sensitivity analysis | lecture 20 |
@@ -79,7 +79,7 @@
 ## Open items / inputs needed
 
 - [x] Case PDF and slides in `materiale/`.
-- [ ] Ask the professor by e-mail: penalty on the value of the **late delivery** or of the **60-day order**? (BIA §5)
+- [ ] Ask the professor by e-mail: penalty on the value of the **late delivery** or of the **60-day order**? (BIA_part1 §6)
 - [ ] Lecture 20 notes/transcription → `materiale/`.
 - [ ] Group review of the BIA assumptions (A1–A8) and results.
 - [ ] Group composition (max 3) and the GenAI statement.
