@@ -46,4 +46,4 @@ Il secondo minor non è incluso: le indicazioni disponibili non costituiscono un
 
 # Minor 2: BC serious game (update 1 December 2026)
 
-Started in `minor_2_BC_game/`: BIA for slide 20 (rebuilt without the slides/case PDF, which are not in the repo), calculator, theory and blueprint. Open items in `minor_2_BC_game/blueprint.md`. Deadline 22/12/2026 (lecture 9).
+Started in `minor_2_BC_game/`: BIA for slide 20 filled in with the Carware case data (hourly simulation + Excel), theory and blueprint. Case PDF and slides in `minor_2_BC_game/materiale/`. Open items in `minor_2_BC_game/blueprint.md`. Deadline 22/12/2026 (lecture 9).

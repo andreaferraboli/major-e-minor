@@ -1,240 +1,199 @@
-# Minor 2: Business Impact Analysis (slide 20 exercise), version 2
+# Minor 2: Carware Business Impact Analysis (slide 20), version 3
 
-**Status:** working draft, 1 December 2026 (lecture 19), revised after the professor's clarifications in class.
-The group still has to review it and check the values against the case PDF.
+**Status:** draft, 1 December 2026. Built on the case `../materiale/Story_Carware_cyber_2026.pdf` (§4, Tables 3–4),
+the slides `../materiale/TRG_Cyber_BCG cyberattack_2026_sildes.pdf` (slide 20) and the professor's explanation in
+class (`../materiale/notes-19_lecture-19.txt`). The group still has to review it.
 
-> **What is reconstructed and what is not**
->
-> The slides (`TRG_Cyber_BCG cyberattack_2026_sildes.pdf`) and the case PDF are not in the repository yet. The
-> table follows the professor's explanation in class (`../materiale/notes-19_lecture-19.txt` and the
-> clarifications reported in §0).
-> - Values marked **(prof)** were said in class from memory: about **3 days of stock of manufactured parts**,
->   about **6 days of raw material**, **penalties after 2 days**, **non-delivery after 3 days**, **+10–20 %
->   catch-up capacity**. Check them in the PDF.
-> - Values marked **(group)** are our assumptions, to be discussed.
-> - The numbers in `BIA_calculator.xlsx` (revenue, margin, €/day penalties, costs) are **placeholders**, not
->   case data.
+**Files**
+- `BIA_carware_slide20.xlsx`: the slide 20 table filled in (sheet `BIA_slide20`), the sensitivity analysis on
+  penalties (`BIA_alt_order60`), the assumptions (`Assumptions`) and an hourly example (`Trace_Assembly_2d`).
+- `bia_sim.py`: the hourly simulation that computes every cell (`python3 bia_sim.py`), with the rules commented
+  line by line. `make_xlsx.py` regenerates the Excel file.
 
 ---
 
-## 0. What the professor asked (lecture 19, slide 20)
+## 1. What slide 20 asks
 
-1. **One generic scenario, cause-independent:** *"How long can your different functions stop? It doesn't matter
-   if it's DDoS or an earthquake."*
-2. **One column per function:** the impact if **only that function** is disrupted, with everything else working.
-   *"In the assembly column you estimate the impact if assembly is disrupted."*
-3. **Stocks act as buffers:** if manufacturing stops, assembly carries on with the parts in stock (≈ 3 days),
-   so the impact **does not start after 1 hour**. *"It's not like you lose 50k every hour."*
-4. **Short disruptions are recovered with catch-up production:** with +20 % capacity, 1 lost day is recovered
-   in 5 days, with **no lost sales and no penalties**. Only a small catch-up cost.
-5. **Contractual penalties after about 2 days, non-delivery (lost sales) after about 3 days.**
-6. **Combinations:** if you lose the OT system you lose manufacturing **and** assembly together, but the
-   impact is **not double**. Think about which costs you actually incur in each category.
-7. **Time scale is free:** extend it to 10/14/15/21 days if needed.
-8. **Single event or 10 years:** *"Maybe it's better to estimate the single event impact … it could be easier."*
-9. **Simplify and explain:** state the assumptions one by one ("we consider this, this and this"), with notes
-   on the table or paragraphs underneath.
+Fill in, for each activity and each disruption length (1 h → 14 days), the **direct financial impact of one
+disruption**. Then classify it on the case scale and derive the **MTPD** (and from that the RTO).
+
+| Row in the slide | Impact types |
+|---|---|
+| Manufacturing | Non-delivery, Contractual penalties, Production recovery, TOTAL |
+| Assembly | Non-delivery, Contractual penalties, Production recovery, TOTAL |
+| IT system | Online sales |
+| OT system | Manufacturing & Assembly |
+| Full disruption (IT+OT) | all of them |
+
+**Severity scale (case Table 4):** 0 = no loss · **Low** ≤ 13 M€ (absorbed with an effort from management) ·
+**Medium** 13–26 M€ (extraordinary involvement of management) · **High** > 26 M€ (requires a change of strategy).
+This is where the professor's "26 million" comes from: it is the **High threshold of a single event**.
 
 ---
 
-## 1. Approach and assumptions (to put in the report)
+## 2. Approach (to explain in the report)
 
-**Chosen frame: single event.** Following the professor's suggestion, we estimate the impact of **one
-disruption** of duration *d*. The 26 M€ over 10 years is only used as an optional cross-check (§5).
+**Single event, independent of the cause.** As the professor suggested ("maybe it's better to estimate the single
+event impact"), each row describes **one** disruption in which **only that activity** is unavailable (0 %) for
+*d* hours and then comes back at 100 %. The cause is not modelled, so there is no partial RLO, no data loss and no
+physical damage. That belongs to the threat analysis. The case itself excludes integrity losses from this table
+(p. 9: they "cannot be estimated at this stage").
 
-**Simplifying assumptions (one by one):**
+**Hourly calculation, like the BCG simulator** (p. 2: "hourly steps"). Every hour:
+1. new orders come in: contractual 25 k€/h, phone 12.5 k€/h, web 12.5 k€/h (orders worth 50 k€/h in total, 24/7);
+2. web and phone orders waiting for more than **3 days** are cancelled → **non-delivery**;
+3. assembly (assemble-to-order: assembled = shipped) serves **first the contractual backlog**, then the others.
+   It runs at **+20 %** while there is a backlog and needs internal parts in stock;
+4. contractual orders shipped with a delay **> 2 / 5 / 10 days** pay **20 / 50 / 80 %** of their value →
+   **penalties**;
+5. manufacturing tops the internal-parts stock back up to its 3-day level, at **+20 %** when it is below it;
+6. every hour above the nominal rate costs **1,000 €** for manufacturing and 1,000 € for assembly →
+   **production recovery**.
 
-| # | Assumption | Source |
+The calculation runs until backlog and stocks are back to normal. A worked example is in the
+`Trace_Assembly_2d` sheet.
+
+### Data from the case
+
+| Data | Value | Source |
 |---|---|---|
-| A1 | Each column = **only** that function is unavailable; all other functions and suppliers work normally | prof |
-| A2 | Time in **working days**; the disruption starts with stocks at their normal level | group |
-| A3 | Stocks: manufactured parts ≈ **3 d** (cover assembly), raw material ≈ **6 d** (cover manufacturing), finished goods ≈ **0 d** (to check) | prof / group |
-| A4 | Lost production is **recovered** after the restart at **+20 %** capacity → catch-up time = lost days / 0.20 (1 d → 5 d) | prof |
-| A5 | As long as deliveries stay on time (the buffer covers them) there are **no penalties and no lost sales**, only the catch-up cost | prof |
-| A6 | Once deliveries stop: **contractual penalties** start after **2 d** of delay; after **3 d** we have **non-delivery** = lost sales (margin lost) | prof |
-| A7 | Penalties escalate after *k* days (a long disruption costs more than several short ones) | lecture 19 / group |
-| A8 | Web and phone orders are lost **directly** while the channel is down (customers go elsewhere). Stocks do not help sales | group |
-| A9 | Combinations (OT, IT, electricity) are **not the sum** of the single functions: the same missed deliveries are penalised once; only the catch-up and restore costs add up | prof |
-| A10 | Losses are valued at **contribution margin**, not revenue (fixed costs are paid anyway) | group |
-| A11 | Reputational damage is assessed qualitatively and not converted into € | group |
-| A12 | Not modelled: a second event during the catch-up period (stocks not yet rebuilt), supplier/customer reactions beyond penalties, partial capacity | group (stated as a limit) |
+| Value of orders | 50 k€/h (≈ 400 M€/year), continuous 24/7 operation | p. 4, p. 9, slide 10 |
+| Order mix | 50 % contractual (never cancelled), 25 % phone, 25 % web | p. 6–7, slide 5 |
+| Penalties (contractual only) | delay > 2 d: 20 %; > 5 d: 50 %; > 10 d: 80 % of the order value | p. 6, slide 11 |
+| Non-delivery | web/phone orders not shipped within 3 days → cancelled, no penalty | p. 6–7, slide 11 |
+| Web shop down | web orders cannot be placed and are lost for good | p. 7 |
+| Phone orders | taken from home even during a disruption | p. 3 |
+| Stocks (current level) | internal parts **3 d** (capacity 6 d), external parts **3 d** (cap. 6 d), raw material **5 d** (cap. 10 d), **no finished goods** (ATO) | p. 3, p. 5 |
+| Production recovery | manufacturing and assembly up to **+20 %**, **+1,000 €/h** each while above nominal | p. 14–15, slide 16 |
+| Priority after a disruption | all capacity goes to the contractual backlog first | p. 15 |
 
-**Cost categories (for each column, "which costs do you have?"):**
+> Note: in class the professor remembered "about 6 days of raw material". The PDF gives a **current level of 5 days**
+> (capacity 10). It does not affect this table, because suppliers and inbound logistics are not disrupted here.
 
-| Code | Category | When it appears |
+### Our assumptions (to be stated one by one, as the professor asked)
+
+| # | Assumption | Why |
 |---|---|---|
-| **CU** | Production catch-up (overtime, extra shifts at +20 %) | from the first hour of lost production, but small |
-| **PEN** | Contractual penalties (50 % of orders) | deliveries late by more than 2 d |
-| **LS** | Lost sales (margin) | non-delivery after 3 d; for web/phone, straight away |
-| **OTH** | Other: express shipping, manual workarounds, restoring IT/OT | depends on the function |
-| REP | Reputation (qualitative only) | web outage visible to customers, repeated delays |
+| A1 | One activity at a time at 0 %, then straight back to 100 % | generic BIA scenario (lecture 19) |
+| A2 | No data loss, no physical damage, no partial RLO | these depend on the threat, not the BIA (case p. 9) |
+| A3 | Raw material and external parts are always replenished | suppliers and logistics not disrupted (case p. 8, slide 6) |
+| A4 | When assembly is down, manufacturing keeps producing into the spare storage (up to 6 d) | the case describes this use of the warehouse (p. 5) |
+| A5 | Delay = shipping hour − order hour (normally 0: assembly is "negligible", same day) | p. 3 |
+| A6 | Penalty brackets **not cumulative**: the delay of each delivery sets one rate, applied to the **value of the late delivery** | the natural reading of "penalty in case of delay in delivery". Alternative in §5 |
+| A7 | IT row = web sales only (phone from home, administration produces no direct losses) | it is the only impact type the slide gives for IT. The IT→OT link (ERP→MES) is in the "Full" row |
+| A8 | Losses = **order value** (not margin) | the case defines non-delivery and missed sales as lost orders (p. 9) |
 
 ---
 
-## 2. BIA table: impact of one disruption over time
+## 3. Slide 20 table, filled in (k€, main reading)
 
-**Qualitative scale:**
-**L** = only catch-up/minor costs, no effect on customers;
-**M** = deliveries late within the grace period, first penalties, some orders lost;
-**H** = non-delivery / lost sales, escalating penalties, the tolerable loss of one event exceeded.
-**MTPD** = the first duration with **H** (lectures 12 and 14). In brackets: the main cost categories.
-Layout as on slide 20: **one column per function**, rows = disruption length.
+| Activity | Impact type | 1h | 3h | 6h | 12h | 1 d | 2 d | 3 d | 5 d | 7 d | 14 d | *21 d* | **MTPD** |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|:-:|
+| **Manufacturing** | Non-delivery | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 300 | 2,350 | 9,550 | 16,750 | |
+| | Contractual penalties | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 415 | 4,029 | 9,789 | |
+| | Production recovery | 5 | 15 | 30 | 60 | 120 | 240 | 365 | 785 | 855 | 1,095 | 1,335 | |
+| | **TOTAL** | 5 | 15 | 30 | 60 | 120 | 240 | 365 | 1,090 | 3,620 | 🟨 14,674 | 🟥 27,874 | **≈ 20 d** |
+| **Assembly** | Non-delivery | 0 | 0 | 0 | 0 | 0 | 250 | 1,280 | 3,340 | 5,400 | 12,600 | 19,800 | |
+| | Contractual penalties | 0 | 0 | 0 | 0 | 0 | 0 | 201 | 613 | 1,636 | 6,464 | 12,224 | |
+| | Production recovery | 9 | 27 | 55 | 110 | 220 | 390 | 404 | 472 | 540 | 780 | 1,020 | |
+| | **TOTAL** | 9 | 27 | 55 | 110 | 220 | 640 | 1,885 | 4,425 | 7,576 | 🟨 19,844 | 🟥 33,044 | **≈ 17 d** |
+| **IT system** | Online sales | 13 | 38 | 75 | 150 | 300 | 600 | 900 | 1,500 | 2,100 | 4,200 | 6,300 | **≈ 87 d** |
+| **OT system** | Manufacturing & Assembly | 10 | 30 | 60 | 120 | 240 | 680 | 1,945 | 4,485 | 7,636 | 🟨 19,904 | 🟥 33,104 | **≈ 17 d** |
+| **Full (IT+OT)** | all | 21 | 62 | 121 | 240 | 480 | 1,061 | 2,153 | 4,485 | 7,636 | 🟨 19,904 | 🟥 33,104 | **≈ 17 d** |
 
-### 2a. Core value chain (disruption of one function at a time)
-
-| Disruption | **Manufacturing** | **Assembly** | **Shipping / logistics** | **Procurement (raw material)** |
-|---|:-:|:-:|:-:|:-:|
-| 1 h | L (CU, negligible) | L (CU) | L (none: ships later) | L (none) |
-| 6 h | L (CU) | L (CU) | L (OTH) | L (none) |
-| 1 d | L (CU, 5 d catch-up) | **M** (CU; deliveries 1 d late) | **M** (deliveries 1 d late, OTH) | L (none) |
-| 2 d | L (CU, 10 d catch-up) | M (CU; at the edge of the grace period) | M (OTH) | L (none) |
-| 3 d | M (CU; **parts stock used up**) | **H** (PEN + LS) | **H** (PEN + LS) | L (raw stock half used) |
-| 5 d | M (deliveries 2 d late: at the edge of the grace period) | H | H | L |
-| 7 d | **H** (PEN + LS) | H | H | M (manufacturing stopped at day 6, CU) |
-| 10 d | H | H | H | M (deliveries slipping at day 9) |
-| 14 d | H | H | H | **H** (PEN + LS) |
-| 21 d | H | H | H | H |
-| **MTPD** | **≈ 6 d** | **≈ 3 d** | **≈ 3 d** | **≈ 12 d** |
-| **RTO (proposal)** | **≤ 3 d** (= parts stock) | **≤ 1 d** | **≤ 1 d** (alternate carrier) | **≤ 6 d** (= raw material stock) |
-
-Notes:
-- **Manufacturing:** for 3 days assembly runs on the parts in stock, so customers notice nothing. The only
-  cost is catching up the lost production (1 d lost → 5 d at +20 %). Deliveries start slipping on day 3.
-  Penalties start on day 5 (3 + 2) and lost sales on day 6 (3 + 3). Hence an MTPD of about 6 d. The RTO is
-  set to the parts stock (3 d) so that no delivery is missed. **The stock decouples manufacturing from
-  assembly.** That is why the two columns have different MTPDs.
-- **Assembly:** no stock helps (unless the PDF gives a finished-goods stock). Deliveries stop straight away:
-  penalties after 2 d, lost sales after 3 d. The most time-critical function together with shipping.
-- **Shipping:** goods are produced and stored, so there is no catch-up cost. But deliveries stop: same
-  timing as assembly. Mitigation: an alternate logistics provider.
-- **Procurement:** two buffers in series, raw material (6 d) then parts (3 d). Deliveries slip on day 9,
-  penalties on day 11, lost sales on day 12. Least critical of the chain. The RTO (≤ 6 d) avoids stopping
-  manufacturing at all.
-- **External parts for assembly:** the same logic applies with their own stock level (check the PDF).
-  Without stock, the column behaves like assembly.
-
-### 2b. Sales channels and support functions
-
-| Disruption | **Web shop (25 %)** | **Phone sales (25 %)** | **Contractual order mgmt (50 %)** | Administration | Marketing |
-|---|:-:|:-:|:-:|:-:|:-:|
-| 1 h | L (customers retry) | L | L | L | L |
-| 6 h | L/M (LS) | L | L | L | L |
-| 1 d | **M** (LS, REP) | L (fallback: mobiles/e-mail) | L (schedules known) | L | L |
-| 2 d | M | M (LS) | L | L | L |
-| 3 d | **H** (LS + REP) | M | M (planning stops, deliveries at risk) | L | L |
-| 5 d | H | M | M (PEN) | L | L |
-| 7 d | H | **H** | **H** | L | L |
-| 14 d | H | H | H | M (invoicing, cash flow) | M |
-| 21 d | H | H | H | **H** (payroll, tax deadlines) | M |
-| **MTPD** | **≈ 3 d** | **≈ 7 d** | **≈ 7 d** | **≈ 21 d** | **> 21 d** |
-| **RTO** | **≤ 1 d** | ≤ 3 d | ≤ 3 d | ≤ 10 d | ≤ 21 d |
-
-Notes: for the sales channels the **stock is irrelevant**, because the loss is the order that never arrives.
-The web shop loses sales from the first hours and is the most exposed (customers find alternatives online,
-and the outage is visible). Contractual order management can keep going for a couple of days on schedules
-that are already known.
-
-### 2c. Combinations (shared resources): not the sum
-
-| Disruption | **OT (manufacturing + assembly)** | **IT / ERP** (orders, planning, shipping docs, web) | **Electricity (whole site)** |
-|---|:-:|:-:|:-:|
-| 1 h | L (CU on 2 stages) | L | L (CU, restart) |
-| 6 h | L | M (web LS) | L |
-| 1 d | M (deliveries late, double CU) | M | M |
-| 2 d | M | M | M |
-| 3 d | **H** (PEN + LS **as for assembly**, not double) | **H** | **H** |
-| **MTPD** | **≈ 3 d** | **≈ 3 d** | **≈ 3 d** |
-| **RTO** | **≤ 1 d** | **≤ 1 d** | **≤ 1 d** (generator/UPS for critical loads) |
-
-Why it is **not double**: if OT stops both manufacturing and assembly, the parts stock is useless (no one is
-assembling), so the timing is the **assembly** timing. The penalties and lost sales are the same, because the
-missed deliveries are the same. What increases is the **catch-up** (two stages to recover, possibly longer) and
-the **restore** cost of the OT systems. The same reasoning applies to IT (web + orders + documents) and to
-electricity (everything on site).
+Cells with no symbol are Low (≤ 13 M€). 🟨 = Medium. 🟥 = High. The "21 d" column (and 28 d in the Excel file)
+extends the slide's scale, as the professor allowed: with these data no row reaches High within 14 days.
+**MTPD** = when the loss of the single event exceeds **26 M€** (High). It is computed hour by hour in the
+simulation: manufacturing 481 h, assembly 415 h, OT/Full 414 h, IT 2,080 h (26 M€ / 12.5 k€/h). **Medium**
+starts at: manufacturing 13.1 d, assembly/OT/Full 10.4 d, IT 43 d.
 
 ---
 
-## 3. Financial impact (calculator)
+## 4. How to read each row (explanation for the report)
 
-`BIA_calculator.xlsx` turns the assumptions into € for **each column and each duration**:
+**Manufacturing.** For 3 days, assembly carries on with the **3 days of internal parts** in stock, so customers
+notice nothing. The only cost is the **catch-up**: every lost hour needs 5 hours at +20 % (1 h × 1,000 € × 5 =
+5 k€; 1 day = 120 k€; 3 days = 360 k€). This is exactly the professor's example ("it's not like you lose 50k every
+hour"). After 3 days assembly stops for lack of parts. The backlog then grows, and when production restarts the
+contractual orders take priority. Web and phone orders exceed 3 days and are cancelled. From about the fifth day
+the first penalties appear.
 
-```
-lost production days  = max(d − production onset, 0)          (onset: 0, or raw stock for procurement)
-CU  = catch-up cost/day × stages × lost production days         (catch-up time = lost days / 20 %)
-slip = max(d − buffer, 0)                                       (buffer: parts 3 d, FG 0 d, raw+parts 9 d)
-PEN = p1 × min(slip − 2, k) + p2 × max(slip − 2 − k, 0)         (only if > 0)
-LS  = daily margin × max(slip − 3, 0)                           (non-delivery)
-    + daily web margin × % lost × d  (web)  + daily phone margin × % lost × d  (phone)
-OTH = extra cost/day × d + one-off restore cost
-L(d) = CU + PEN + LS + OTH
-```
+**Assembly.** No stock protects it (assemble-to-order, no finished goods). **Up to 1 day**: only catch-up costs.
+**At 2 days** the first non-deliveries appear, even though the outage is shorter than 3 days. On restart, the
++20 % capacity goes **first to the contractual backlog** (≈ 34 h to clear it). Meanwhile the oldest web/phone
+orders pass the 3-day limit (sheet `Trace_Assembly_2d`). **From 3 days** there are also penalties (contractual
+deliveries > 2 days late). Manufacturing does not stop: it fills the spare storage (6 days of capacity).
 
-- Sheet `LossTable`: the slide-20-style table in € (rows 1 h … 21 d × 12 columns), plus a breakdown by
-  category.
-- Sheet `Results`: the **financial MTPD** (longest duration whose loss stays within the tolerable loss of one
-  event, a group choice: 3 M€ placeholder, the professor's example), the qualitative MTPD, the final MTPD
-  (the minimum of the two), an RTO < MTPD check, and the catch-up time.
-- With the placeholders, the curve already has the expected shape: **manufacturing costs almost nothing for
-  the first 3 days**, then jumps. Assembly and shipping jump on day 3. The combinations do not add up.
-  Replace the yellow values with the PDF data before using any number.
+**IT system.** Only **missed web sales**: 12.5 k€/h, linear. No knee in the curve, no penalties. That is why the
+MTPD is very long (≈ 87 days). IT matters indirectly: it carries orders to production (ERP → MES), and a real attack
+hits IT and OT together → the "Full" row.
 
----
+**OT system (manufacturing + assembly).** As the professor said, it is **not double**. The parts stock no longer
+helps (assembly is down too), so non-delivery and penalties are **the same as for assembly**. Only the production
+recovery cost goes up (both stages have to catch up). OT ≈ assembly + 40–60 k€.
 
-## 4. Ranking and recovery priority
+**Full disruption (IT+OT).** For short outages it is OT **plus** the missed web sales (e.g. 1 day: 240 + 300 =
+480 k€ against 240 k€). From about 5 days the total **equals OT**: web orders are lost either way, as missed sales
+(website down) or as non-delivery (orders cancelled after 3 days). Again, the effects do not add up.
 
-| Priority | Functions / resources | MTPD | RTO |
-|---|---|:-:|:-:|
-| **1** | Assembly, shipping, web shop; shared resources **OT, IT/ERP, electricity** | ≈ 3 d | ≤ 1 d |
-| **2** | Manufacturing (protected by the 3 d parts stock) | ≈ 6 d | ≤ 3 d |
-| **3** | Phone sales, contractual order management | ≈ 7 d | ≤ 3 d |
-| **4** | Procurement (protected by the 6 + 3 d stock) | ≈ 12 d | ≤ 6 d |
-| 5 (not in BCP) | Administration, marketing | ≥ 21 d | ≤ 10–21 d |
-
-**RPO (data):** ERP orders/production ≤ 4 h (≤ 24 h if the case only allows daily backups); web orders ≤ 1 h;
-OT = last validated configuration. Backups must be **offline/immutable**, because ransomware also targets
-backups.
-
-**Key messages for the strategy (Thursday):**
-- The most effective investment is the one that **shortens the disruption** of IT/OT and of the
-  assembly→shipping link to **≤ 1 day**. Below that threshold the company only pays catch-up costs.
-- **Stocks are a BC solution** in their own right: the 3 d parts stock already protects manufacturing. More
-  finished-goods stock would protect assembly and shipping too (compare its cost with the penalties avoided).
-- The single logistics provider (inbound + outbound) is a single point of failure → an alternate carrier.
+**General reading of the curve.** Up to about **1 day**, every disruption is cheap (≤ 0.5 M€: catch-up and some
+web sales). Between **2 and 3 days** non-delivery and penalties kick in, and the curve **steepens sharply**. That is
+the knee to stay ahead of. This confirms the professor's remark: several short disruptions cost much less than one
+long one.
 
 ---
 
-## 5. Optional: 10-year view (only if needed)
+## 5. Sensitivity: what "penalty = % of the order value" means
 
-The professor suggested the single event as the easier route. If we want to use the 26 M€ over 10 years
-anyway: each event uses part of the budget (26 → 23 after a 3 M€ event …). The calculator shows how many
-RTO-length events fit in the budget (`Results`, column K). Penalties grow with duration, so many short
-events cost less than one long one. That is one more reason to invest in a short RTO. Another point for the
-discussion: an event during the **catch-up** period (stocks not yet rebuilt) hits harder, which is where the
-event frequencies in the case come in.
+The case says that contractual orders are **production orders covering 60 days** (p. 6). If the penalty were
+calculated on the **whole 60-day order** (36 M€ of contractual orders) instead of on the late delivery, a single
+delivery more than 2 days late would cost **7.2 M€**, then 18 M€ beyond 5 days and 28.8 M€ beyond 10 days.
+Result (sheet `BIA_alt_order60`):
 
----
+| | MTPD main reading | MTPD "60-day order" reading |
+|---|:-:|:-:|
+| Manufacturing | ≈ 20 d | **≈ 11.5 d** |
+| Assembly / OT / Full | ≈ 17 d | **≈ 9 d** |
+| IT | ≈ 87 d | ≈ 87 d |
 
-## 6. Paragraph for the report (draft)
-
-> We performed the BIA on a single, cause-independent disruption scenario: for each business function we
-> estimated the impact if only that function is unavailable for a period from 1 hour to 21 working days,
-> and for three shared resources (OT, IT/ERP, electricity). The analysis takes into account the stocks
-> (3 days of manufactured parts, 6 days of raw material), the possibility of recovering lost production at
-> +20 % capacity, contractual penalties after 2 days of late delivery and lost sales after 3 days of
-> non-delivery. Short disruptions only cause catch-up costs. Thanks to the parts stock, manufacturing has an
-> MTPD of about 6 days, while assembly, shipping and the web shop (no buffer) have an MTPD of about 3 days and
-> an RTO of 1 day. Combined disruptions are not additive: the missed deliveries, and therefore the penalties,
-> are the same, while catch-up and restore costs increase. The assumptions and their limits are listed in
-> §1; the values are summarised in the calculator.
+We keep the per-delivery reading as the main one (it matches the professor's comment that "smaller disruptions will
+have lower contractual penalties"). The alternative shows that **the MTPD depends strongly on how the contract is
+read**. To be confirmed by e-mail with the professor, who invited questions.
 
 ---
 
-## 7. Theory sources (Cyber-Appunti repo)
+## 6. From MTPD to RTO
 
-- Lecture 12 (`TRG/lecture 12/notes/lecture-12.tex`): MTPD, RTO, RPO, impact types, critical resources,
-  business RTO vs IT RTO, minimum acceptable capacity, "do nothing".
-- Lecture 14 (`TRG/lecture 14/material/transcription-14.txt`): impact × time matrix, MTPD = first H, a BIA
-  independent of the threat.
-- Lecture 18 (`TRG/lecture 18/material/transcription-18.txt`): dependencies and cascading effects, game
-  introduction.
-- Lecture 19 (`../materiale/notes-19_lecture-19.txt` + the in-class clarifications reported in §0).
+The MTPD comes out long (9–20 days) because the 26 M€ threshold is high (≈ 22 days of total revenue). The RTO,
+however, is set by the **shape of the curve**, not only by the MTPD. Getting close to the MTPD is never worth it,
+because penalties and non-deliveries grow by millions per day.
+
+| Activity | MTPD | **Proposed RTO** | Why | Current capability (cold site, case Table 9) |
+|---|:-:|:-:|---|---|
+| Manufacturing | ≈ 20 d | **≤ 3 d** | as long as the internal-parts stock lasts, the cost is only catch-up | ransomware: OT 4 d at 50 %, 10 d to 100 % → **gap** |
+| Assembly | ≈ 17 d | **≤ 1 d** | non-deliveries start at 2 d (contractual priority) | ransomware: OT 4 d → **gap** |
+| OT system | ≈ 17 d | **≤ 1 d** | as for assembly | DDoS 12 h ✓; ransomware 4 d (50 %) → **gap** |
+| IT system | ≈ 87 d | **≤ 2 d** | linear loss of 0.3 M€/day; also needed to send orders to production | DDoS 24 h ✓; ransomware 2 d at 60 %, 5 d to 100 % → borderline |
+| Full (IT+OT) | ≈ 17 d | **≤ 1 d** | the realistic ransomware scenario | **gap** |
+
+**Message for the strategy (lecture 20):** the critical gap is **OT under ransomware** (4 days at 50 %, then 10
+days to recover), well beyond the ~1-day knee. Candidate solutions in the case: OT backup (warm site 24 h at 75 %,
+hot site 6 h), segmentation (ransomware does not reach OT), workarounds (8 h at 40 %), and **more internal-parts
+stock** (it extends manufacturing's free window beyond 3 days). To be weighed against their cost and the
+probabilities (ransomware 25 %/year, DDoS 40 %/year).
+
+---
+
+## 7. Limits
+
+- The simulator also includes partial recovery (RLO), data loss (RPO), physical damage, fines (3 M€ for
+  ransomware) and dependencies on electricity/logistics/maintenance. Our table deliberately leaves them out (generic
+  BIA). That is why the simulator's baseline on slide 22 gives much higher per-attack losses (≈ 16.8 M€ for DDoS,
+  27.4 M€ for ransomware).
+- A second event during the catch-up period (stocks not yet rebuilt) is not modelled.
+- Penalty brackets are treated as non-cumulative, and the reading of "order value" is uncertain (§5).
+
+## 8. Theory sources
+
+Lectures 12 and 14 (MTPD = first unacceptable level, RTO < MTPD, a BIA independent of the threat), lecture 18
+(dependencies), lecture 19 (case and clarifications). Details in `../teoria/teoria_BC_BIA.md`.
