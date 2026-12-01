@@ -27,7 +27,7 @@
 | 0 | Cover + GenAI statement | Names, course, date; disclosure (annex) | to do |
 | 1 | Introduction and objective | Company, game objective (min. total cost over 10 years), approach | draft possible after lecture 20 |
 | 2 | Company context | Products, channels 50/25/25, functions, assets (IT/OT), suppliers and dependencies (electricity, logistics), existing practices (from the case PDF) | **needs the case PDF** |
-| 3 | **Business Impact Analysis** | Generic, cause-independent scenario; impact × time matrix; MTPD/RTO/RPO; critical functions and resources; financial model and 10-year budget reading | **draft ready**: `BIA/BIA_slide20.md` + `BIA/BIA_calculator.xlsx` |
+| 3 | **Business Impact Analysis** | Single event, generic and cause-independent scenario; one column per function plus combinations (OT, IT, electricity); stocks, catch-up, penalties after 2 d / non-delivery after 3 d; MTPD/RTO/RPO; listed assumptions | **draft ready**: `BIA/BIA_slide20.md` + `BIA/BIA_calculator.xlsx` |
 | 4 | Threats and exposure | Cyber threats from the case (frequency, vulnerability); link to functions/resources (BIA ↔ RA) | lecture 20 |
 | 5 | Strategy design | Options considered → chosen; parameters; why (cost/benefit vs BIA loss); insurance yes/no + deductible/cap; what we accepted ("do nothing") and why | lecture 20 |
 | 6 | Simulation results | Total cost broken down (investment, premiums, losses), compared with the baseline (no investment), any iterations and sensitivity analysis | lecture 20 |
@@ -37,7 +37,7 @@
 ## Strategy reasoning (to bring to Thursday's game)
 
 1. **Baseline first**: simulate with no investment, to get the 10-year loss without a strategy.
-2. **Protect the RTO of the critical functions** (manufacturing → assembly → shipping, web shop): IT/OT
+2. **Protect the RTO of the critical functions** (assembly, shipping, web shop and the shared OT/IT/electricity resources: MTPD ≈ 3 d, RTO ≤ 1 d; manufacturing is protected by the 3 d parts stock): IT/OT
    solutions that cut the **length** of each disruption (offline/immutable backups, DR, network
    segmentation between IT and OT, DDoS protection for the web shop).
 3. **External dependencies**: the logistics provider is a single point of failure (inbound + outbound) →
@@ -53,7 +53,7 @@
 
 - [ ] **Case PDF and slides** (`TRG_Cyber_BCG cyberattack_2026_sildes.pdf`) → put them in `materiale/`. Needed
       to line the BIA up with slide 20 and to fill in the numbers in the calculator.
-- [ ] Check the 26 M€ tolerable loss and the penalty structure in the case.
+- [ ] Check in the PDF: stocks (parts 3 d, raw material 6 d, finished goods?), catch-up capacity (+10-20 %), penalties (after 2 d) and non-delivery (after 3 d), 26 M€.
 - [ ] Lecture 20 notes/transcription → `materiale/`.
 - [ ] Group's review of the qualitative ratings (L/M/H, MTPD) in the BIA.
 - [ ] Group composition (max 3) and the GenAI statement.
