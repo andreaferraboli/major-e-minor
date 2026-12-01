@@ -124,5 +124,80 @@ wt.row_dimensions[1].height = 45
 wt.cell(1, 8, "Assembly down for 48 h: contractual backlog is served first at +20%, so the oldest online/offline orders exceed 3 days and are cancelled (non-delivery) even though the outage lasted only 2 days.").alignment = WR
 wt.column_dimensions['H'].width = 60
 
+
+# ---------------------------------------------------------------------------
+# Professor's method (reverse-engineered from last year's solution slide) with
+# this year's data and thresholds. Live Excel formulas.
+wp = wb.create_sheet('Prof_method_2026', 0)
+wp['A1'] = "Slide 20 with the professor's simplified formulas (same method as last year's solution, this year's thresholds 13/26 MEUR)"
+wp['A1'].font = Font(bold=True, size=13)
+inputs = [("Order value per hour (EUR)", 50000), ("Contractual share", 0.5), ("Online share", 0.25),
+          ("Cancellation after (h)", 72), ("Catch-up hours per lost hour (1/20%)", 5),
+          ("Surge cost per function (EUR/h)", 1000), ("Internal-parts stock for Manufacturing (h) - 0 = last year's table", 72),
+          ("Medium threshold (EUR)", 13e6), ("High threshold (EUR)", 26e6)]
+for i, (a, v) in enumerate(inputs, 3):
+    wp.cell(i, 1, a); c = wp.cell(i, 2, v); c.fill = PatternFill('solid', fgColor='FFF2A8')
+    c.number_format = '0%' if isinstance(v, float) and v < 1 else '#,##0'
+V, CS, OS, CAN, CU, SC, BUF, MED, HIGH = (f"$B${i}" for i in range(3, 12))
+hdr_r = 14
+hours = [("1h", 1), ("3h", 3), ("6h", 6), ("12h", 12), ("1 day", 24), ("2 days", 48), ("3 days", 72),
+         ("5 days", 120), ("7 days", 168), ("14 days", 336), ("15 days", 360), ("21 days", 504)]
+heads = ["Carware's activity", "Impact type"] + [h for h, _ in hours] + ["MTPD (> High)"]
+for j, h in enumerate(heads, 1):
+    c = wp.cell(hdr_r, j, h); c.fill = HDR; c.font = HF; c.border = BOX; c.alignment = WR
+wp.cell(hdr_r + 1, 2, "hours h").font = Font(italic=True)
+for j, (_, h) in enumerate(hours):
+    wp.cell(hdr_r + 1, 3 + j, h).font = Font(italic=True)
+HR = hdr_r + 1
+def rate(x): return f"IF({x}>=240,0.8,IF({x}>=120,0.5,IF({x}>=48,0.2,0)))"
+def f_nd(x): return f"{V}*MAX({x}-{CAN},0)"
+def f_pen(x): return f"{rate(x)}*{V}*{CS}*{x}"
+def f_rec(x): return f"2*{SC}*{CU}*(0.5*{x}+0.5*MIN({x},{CAN}))"
+def f_onl(x): return f"{V}*{OS}*{x}"
+rows = [("Manufacturing", "Non-delivery", lambda x: f_nd(f"MAX({x}-{BUF},0)")),
+        ("", "Contractual penalties", lambda x: f_pen(f"MAX({x}-{BUF},0)")),
+        ("Assembly", "Non-delivery", f_nd),
+        ("", "Contractual penalties", f_pen),
+        ("IT system", "Online sales", f_onl),
+        ("OT system", "Manufacturing & Assembly", lambda x: f"{f_nd(x)}+{f_pen(x)}"),
+        ("Production recovery", "Manufacturing + Assembly", f_rec),
+        ("Full disruption (IT+OT)", "sum of all", lambda x: f"{f_nd(x)}+{f_pen(x)}+{f_rec(x)}+{f_onl(x)}")]
+mt = {}
+import math
+def py(name, h, buf=72):
+    rt = lambda x: 0.8 if x >= 240 else 0.5 if x >= 120 else 0.2 if x >= 48 else 0
+    nd = lambda x: 50e3 * max(x - 72, 0); pen = lambda x: rt(x) * 25e3 * x
+    rec = 2000 * 5 * (0.5 * h + 0.5 * min(h, 72)); s = max(h - buf, 0)
+    return {"Manufacturing": nd(s) + pen(s), "Assembly": nd(h) + pen(h), "IT system": 12.5e3 * h,
+            "OT system": nd(h) + pen(h), "Full disruption (IT+OT)": nd(h) + pen(h) + rec + 12.5e3 * h}[name]
+for name in ["Manufacturing", "Assembly", "IT system", "OT system", "Full disruption (IT+OT)"]:
+    mt[name] = next((h for h in range(1, 5000) if py(name, h) > 26e6), None)
+r = HR + 1
+for i, (act, typ, f) in enumerate(rows):
+    wp.cell(r, 1, act).font = B; wp.cell(r, 2, typ)
+    for j in range(len(hours)):
+        x = f"{L(3 + j)}${HR}"
+        c = wp.cell(r, 3 + j, "=" + f(x)); c.number_format = '#,##0'; c.border = BOX
+        coord = c.coordinate
+        wp.conditional_formatting.add(coord, CellIsRule(operator='greaterThan', formula=[HIGH], fill=RED_))
+        wp.conditional_formatting.add(coord, CellIsRule(operator='greaterThan', formula=[MED], fill=YEL))
+        wp.conditional_formatting.add(coord, CellIsRule(operator='greaterThan', formula=['0'], fill=GRN))
+    key = act if act in mt else ("Manufacturing" if i == 1 else "Assembly" if i == 3 else None)
+    if act in mt:
+        h = mt[act]; wp.cell(r, 3 + len(hours), f"{h} h ({h // 24}d{h % 24}h)").font = B
+    r += 1
+notes = ["How the professor's formulas work (they reproduce last year's solution exactly with 0 h stock):",
+         "Non-delivery = all orders (50 kEUR/h) beyond 3 days: 'loss of orders starts after 3 days, until then they can be recovered'.",
+         "Penalties = rate of the TOTAL disruption length (20% from 2 d, 50% from 5 d, 80% from 10 d) x contractual orders of the whole period (25 kEUR/h x h).",
+         "Production recovery = 2 functions x 1,000 EUR/h x 5 h per lost hour, for contractual orders of the whole period + only the last 3 days of the others ('no more recovery of cancelled orders').",
+         "Full disruption = sum of non-delivery + penalties + recovery + online sales. Note: this counts online orders twice (missed AND non-delivered); our simulation does not.",
+         "This year's change (lecture 19): Manufacturing is shifted by the 3-day internal-parts stock (cell B9; set 0 for last year's version).",
+         "Colours: every cell by severity (green Low <= 13 M, yellow Medium <= 26 M, red High > 26 M). MTPD = first hour above the High threshold (computed hour by hour)."]
+for k, t in enumerate(notes):
+    wp.cell(r + 1 + k, 1, t).font = B if k == 0 else Font(italic=True)
+wp.column_dimensions['A'].width = 26; wp.column_dimensions['B'].width = 26
+for j in range(len(hours)): wp.column_dimensions[L(3 + j)].width = 12
+wp.column_dimensions[L(3 + len(hours))].width = 16
+
 wb.save('BIA_carware_slide20.xlsx')
 print("ok")

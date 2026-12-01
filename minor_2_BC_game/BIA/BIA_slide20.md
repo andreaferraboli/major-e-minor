@@ -5,7 +5,8 @@ the slides `../materiale/TRG_Cyber_BCG cyberattack_2026_sildes.pdf` (slide 20) a
 class (`../materiale/notes-19_lecture-19.txt`). The group still has to review it.
 
 **Files**
-- `BIA_carware_slide20.xlsx`: the slide 20 table filled in (sheet `BIA_slide20`), the sensitivity analysis on
+- `BIA_carware_slide20.xlsx`: sheet **`Prof_method_2026`** = the table computed with the **professor's formulas**
+  (reverse-engineered from last year's solution, live formulas, §3b); sheet `BIA_slide20` = the slide 20 table filled in, the sensitivity analysis on
   penalties (`BIA_alt_order60`), the assumptions (`Assumptions`) and an hourly example (`Trace_Assembly_2d`).
 - `bia_sim.py`: the hourly simulation that computes every cell (`python3 bia_sim.py`), with the rules commented
   line by line. `make_xlsx.py` regenerates the Excel file.
@@ -106,6 +107,48 @@ extends the slide's scale, as the professor allowed: with these data no row reac
 **MTPD** = when the loss of the single event exceeds **26 M€** (High). It is computed hour by hour in the
 simulation: manufacturing 481 h, assembly 415 h, OT/Full 414 h, IT 2,080 h (26 M€ / 12.5 k€/h). **Medium**
 starts at: manufacturing 13.1 d, assembly/OT/Full 10.4 d, IT 43 d.
+
+### 3b. Comparison with the professor's solution from last year (same exercise, same data)
+
+Last year's solution slide (same data: 50 k€/h, 25 % online, 20/50/80 % penalties, cancellation after 3 days,
++20 %, 1,000 €/h; thresholds 2/10 M€) is reproduced **exactly** by these formulas (h = hours of disruption):
+
+| Row | Professor's formula | Example (5 days = 120 h) |
+|---|---|--:|
+| Non-delivery | 50 k€/h × max(h − 72, 0): every order beyond 3 days is lost | 2.4 M€ |
+| Contractual penalties | rate(h) × 25 k€/h × h, with rate = 20 % from 2 d, 50 % from 5 d, 80 % from 10 d | 1.5 M€ |
+| Production recovery (manuf. + assembly) | 2 × 1,000 €/h × 5 × (0.5·h + 0.5·min(h, 72)): contractual orders all recovered, the others only for the last 3 days | 0.96 M€ |
+| IT, online sales | 12.5 k€/h × h | 1.5 M€ |
+| OT | non-delivery + penalties | 3.9 M€ |
+| Full (IT+OT) | non-delivery + penalties + recovery + online | 6.36 M€ |
+
+The values go in **each cell in €, coloured by severity level**. The MTPD is given **in hours** (e.g. "227h
+(9d11h)") at the point where the loss passes the **High** threshold. Last year that was 10 M€. This year it is
+**26 M€**.
+
+**Same method with this year's thresholds** (sheet `Prof_method_2026`, live formulas), compared with our simulation:
+
+| | 2 d | 3 d | 5 d | 7 d | 14 d | 15 d | 21 d | MTPD prof's method | MTPD our simulation |
+|---|--:|--:|--:|--:|--:|--:|--:|:-:|:-:|
+| Manufacturing (with 3-d stock) | 0 | 0 | 0.24 | 1.68 | 🟨 14.9 | 🟨 16.6 | 🟥 26.6 | 495 h (20d15h) | 481 h (20d1h) |
+| Assembly | 0.24 | 0.36 | 3.9 | 6.9 | 🟨 19.9 | 🟨 21.6 | 🟥 31.7 | 423 h (17d15h) | 415 h (17d7h) |
+| IT (online sales) | 0.6 | 0.9 | 1.5 | 2.1 | 4.2 | 4.5 | 6.3 | 2081 h (86d17h) | 2080 h |
+| OT | 0.24 | 0.36 | 3.9 | 6.9 | 🟨 19.9 | 🟨 21.6 | 🟥 31.7 | 423 h (17d15h) | 414 h (17d6h) |
+| Full (IT+OT) | 1.32 | 1.98 | 6.36 | 10.2 | 🟥 26.2 | 🟥 28.3 | 🟥 40.9 | **335 h (13d23h)** | 414 h (17d6h) |
+
+(M€.) **Same order of magnitude and nearly the same MTPD.** The differences come from deliberate choices:
+
+| Point | Professor's method (simplified) | Our simulation |
+|---|---|---|
+| Penalties | rate of the **total** length × all contractual orders in the period | delay of **each** delivery (higher only for the orders that are actually late) |
+| Non-delivery | all orders (50 k€/h) beyond 3 days | only web/phone (contractual orders cannot be cancelled, case p. 6), but includes the cancellations that happen **during the catch-up** (the queue behind the contractual priority) |
+| Manufacturing | last year identical to assembly; this year he asked to use the 3-d stock → we shift it by 72 h | the stock is modelled hour by hour |
+| Full (IT+OT) | simple sum: web orders are counted twice (missed + non-delivered) | no double counting → equals OT after 5 days |
+
+**What to put in the report:** the `Prof_method_2026` table is the most direct reply to the exercise (simple
+formulas, easy to explain, consistent with what the professor showed). It already includes this year's change
+on manufacturing. The simulation can go in as a **check**: it gives the same MTPD within ±3 % for
+manufacturing/assembly/OT/IT. On the Full row the gap comes from the double counting.
 
 ---
 
