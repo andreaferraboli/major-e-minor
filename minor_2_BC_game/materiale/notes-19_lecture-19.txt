@@ -1,0 +1,37 @@
+And you have to make a series of choices to make a decision and define the business continuity strategy built from different business continuity solutions, where you will also set parameters. Your goal is to prepare for cyber threats.
+
+This is the company that you will run, let's say, and then you will depend on two external providers: a logistics provider, which ships your finished products and also brings the raw materials, and electricity. You need electricity for your operations. These factors depend on each other, but this is not important at this point. 
+Description.
+If you have downloaded the PDF, you have all of this already. There is the general information of the company: what they are producing, what the main business functions, infrastructures, assets, and so on are.
+In part 2, you have the key suppliers and external dependencies, like electricity, logistics, and so on. Then you have some existing practices that are already in place. Based on this, you do the business impact analysis. You estimate the financial impact due to disruptions. You see which are the critical functions, maybe, and you try to estimate MTPD and RTO. You know what those are, right?
+In the second part, you can work on this today. Furthermore, in the document, you have the threat description with some cyber threats and estimates of vulnerability, so what is going to happen or raise your company to these threats. Then you have these two options:
+- insurance options
+- business continuity solutions
+There is a list of what is offered and what the possibilities are, and from those, you will select any insurance if you want. If you don't want, it's still fine. It's your strategy selection of business continuity solutions. It will work better or in combination with the insurance, depending on your strategy, and you set parameters where needed.
+Then you will run the simulation, and you get results. Of course, the goal is to minimize the total cost:
+- How much are you going to invest in the business continuity strategy?
+- How much money are you going to invest in this?
+- How much are you going to lose in those kinds of scenarios?
+The logic should be: if you invest more, you should lose less, but more than you invested.
+
+Car parts from aluminum. Employees work from the same location in an industrial area in central Italy.
+You have half of your orders that are contractual, so you just produce for contracts. This is steady. One quarter, the customers call in to make orders. One quarter is sold through the website. Half are orders, half are manufactured, half are orders through the website and through the phone.
+Your main business functions are:
+- Manufacturing: you produce parts, then you assemble.
+- The assembly is another function: you put together parts, some parts that you produce or some external, and you assemble them.
+- You ship them.
+This is the supply chain. You have:
+- Marketing and sales
+- Administration
+- IT systems
+- All these systems: information technology, production technology
+It's a bit simplified, but okay, we cannot go too much into details.
+You rely on two main suppliers:
+- You need electricity.
+- You need raw materials for your manufacturing process.
+- You need some external parts for the assembly.
+
+[slide 20 of TRG_Cyber_BCG cyberattack_2026_sildes.pdf]
+work on single event so how fast ... or you can do it in 10 years, as you prefer. I'm just saying there are different options. Also, you can approach it, for example, over 10 years, if you can allow 26 million.
+
+In the first event, you lose 3 million, so your capacity is more. You're remaining with 23, then you have another event, another event, but this is over 10 years. Just consider this, because it's a mix of what is going to happen, but then it's not a single event. It's not one event, like a big earthquake. You have one event and you do this, so it's a sum of several small events. This is what complicates things a little bit, so just something to have in mind. then, 26, you can see how many days in total you can allow for 10 years and how many days of disruption also need to work. I think more, smaller disruptions will have lower impact because the contractual penalties will be lower, rather than in one long disruption. Considering it's not easy, it is always a challenge for each specific case on what the best approach is.  put your logic, and it's fine. It just has to make sense, and it's okay. Justifying why you do it and how you do it is the point of the exercise: for you to go through this process, to think about different options and different challenges, and to find a way to organize things and how to solve 

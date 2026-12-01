@@ -11,7 +11,7 @@ Versione del 25 novembre 2026 preparata su richiesta dell'utente, con scelte ana
 - `revisione_criteri.md` e `verifica_evidenze.md`: revisioni indipendenti di agenti AI.
 - `verifica/`: rendering e controllo finale della versione rielaborata.
 
-Il minor corrispondente è in `../../minor_HOF/soluzione_codex/versione_rivista/`. Mantiene otto pagine e adotta gli eventi aggiuntivi 5 e 7, con causalità e giustificazioni rielaborate.
+Il minor corrispondente è in `../../minor_1_HOF/soluzione_codex/versione_rivista/`. Mantiene otto pagine e adotta gli eventi aggiuntivi 5 e 7, con causalità e giustificazioni rielaborate.
 
 Le fonti e la bibliografia restano quelle archiviate nella cartella major superiore, con ID invariati. Nessuna fonte esclusa è stata consultata.
 

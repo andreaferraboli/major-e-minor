@@ -25,7 +25,7 @@ Il major è stato esaminato dall'agente autore del minor, diverso dall'autore de
 
 Sono state inoltre uniformate le parole detection/prevention nella sensitivity e aggiunto esplicitamente l'intervallo del costo `c`. Il titolo del paper P09 è stato controllato e corretto sull'originale. Esito nel file `evidenze/revisione_indipendente.md`.
 
-Il minor è stato esaminato dall'agente requisiti, diverso dal suo autore. Verificati almeno un fatto per evento sul caso originale, gli schemi didattici degli eventi 1/3, la cronologia e le inferenze proposte per 5/7. Unico rilievo: rendere certa l'estensione dei principi GenAI al minor, già esplicita nella lezione del 20 ottobre r.221. Corretto in sorgente, PDF e registro; chiusura confermata in `minor_HOF/soluzione_codex/revisione_indipendente.md`.
+Il minor è stato esaminato dall'agente requisiti, diverso dal suo autore. Verificati almeno un fatto per evento sul caso originale, gli schemi didattici degli eventi 1/3, la cronologia e le inferenze proposte per 5/7. Unico rilievo: rendere certa l'estensione dei principi GenAI al minor, già esplicita nella lezione del 20 ottobre r.221. Corretto in sorgente, PDF e registro; chiusura confermata in `minor_1_HOF/soluzione_codex/revisione_indipendente.md`.
 
 L'agente ricercatore ha infine controllato i claim decisivi del major su fonti originali: tempi SCT Inst, VoP, AI Act e modifica 2026, iter PSR/PSD3, misure EBA/ECB, metadati scientifici e riferimenti. Esito in `evidenze/verifica_fonti_report.md`. L'orchestratore ha verificato direttamente anche la consegna integrale e passaggi decisivi dei testi IPR, AI Act, EBA/ECB, paper e caso HOF.
 
@@ -51,6 +51,6 @@ L'agente ricercatore ha infine controllato i claim decisivi del major su fonti o
 
 Nessun contenuto dei materiali esclusi è stato consultato, cercato, estratto o usato da orchestratore o subagenti. Nessun grafo/cache/storico Git è stato utilizzato. Ogni delega ha comunicato le esclusioni. Le soluzioni didattiche originali nelle slide sono invece fonti ammesse e dichiarate.
 
-Il confronto dello stato Git iniziale/finale conserva le modifiche preesistenti; i nuovi file sono limitati a `major/`, `minor_HOF/soluzione_codex/` e al registro `STATO_E_DECISIONI.md`. Nessun materiale esterno al repository modificato. Nessun commit, push, invio o upload.
+Il confronto dello stato Git iniziale/finale conserva le modifiche preesistenti; i nuovi file sono limitati a `major/`, `minor_1_HOF/soluzione_codex/` e al registro `STATO_E_DECISIONI.md`. Nessun materiale esterno al repository modificato. Nessun commit, push, invio o upload.
 
 Restano soltanto le decisioni e il lavoro umano elencati nel registro radice: scelta autonoma di contenuti/metodo, eventi aggiuntivi, rielaborazione e verifica sostanziale con disclosure/firme reali, scadenza minor e appello orale.

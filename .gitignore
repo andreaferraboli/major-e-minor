@@ -1,1 +1,12 @@
 journaling.md
+
+# LaTeX build leftovers
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Office lock files
+~$*
+.~lock.*
