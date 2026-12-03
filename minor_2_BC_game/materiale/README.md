@@ -39,6 +39,8 @@ inside the PDF (highlights and comments); the `.md` lists them slide by slide.
 
 ## Transcripts and notes
 
+- `trascrizioni/lecture-19_BC_game_intro_recording.txt`: raw transcript of the lecture 19 recording (game
+  introduction, Carware case, threats, insurance, the 10 BC solutions, simulator screens, suggested BIA table).
 - `trascrizioni/IT_risk_management_KPMG_transcription.txt`: KPMG lecture on ICT risk management.
 - `trascrizioni/BC_lecture_notes_T8.txt`: short notes from the business continuity lecture (RTO, BC solutions,
   BIA impact types, game intro).
