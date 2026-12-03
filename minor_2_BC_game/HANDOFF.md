@@ -32,6 +32,10 @@ taken and why, and what remains.
 | `materiale/Story_Carware_cyber_2026.pdf` | **the case**: company, dependencies, BIA, threats, vulnerability, practices, insurance, BC solutions, simulation | source |
 | `materiale/TRG_Cyber_BCG cyberattack_2026_sildes.pdf` | lecture 19 slides (20 = BIA, 21 = simulator parameters, 22–23 = outputs) | source |
 | `materiale/notes-19_lecture-19.txt` | lecture 19 notes, including the professor's clarifications on the BIA | source |
+| `materiale/*.annotations.md`, `materiale/18_SLIDES_TRG_Cyber_CIR Introduction_2026.pdf` | the slide PDFs now carry notes (2026 BIA scale, insurance, MTPD); lecture 18 deck added | source + notes |
+| `materiale/anno_2025/` | 2025 deck (slide 68 = last year's filled BIA) and 2025 case, for comparison | reference |
+| `materiale/corso_BCM/` | course decks, exercises and standards behind the minor (lectures 6-19), map in `materiale/README.md` | source |
+| `materiale/trascrizioni/`, `materiale/appunti/TRG_orale.pdf` | extra transcripts and Andrea's course notes (Carware numbers 2026) | source |
 | `BIA/BIA_part1.md` + **`BIA/BIA_part1.pdf`** | **complete Part 1** (6 pages): data, method, formulas, assumptions, table in €, interpretation, cross-check, MTPD → RTO | ✅ draft for review |
 | `BIA/BIA_carware_slide20.xlsx` | sheet `Prof_method_2026` (**main table**, live formulas) + `BIA_slide20` (simulation) + `BIA_alt_order60` (penalty sensitivity) + `Assumptions` + `Trace_Assembly_2d` | ✅ |
 | `BIA/bia_sim.py`, `BIA/make_xlsx.py` | hourly simulation of the case rules, and the Excel generator | ✅ |
