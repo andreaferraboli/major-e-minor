@@ -8,4 +8,4 @@
 | `BIA/BIA_carware_slide20.xlsx` | Slide 20 table in Excel: `Prof_method_2026` (live formulas, severity colours) + simulation, penalty sensitivity, assumptions, hourly example |
 | `BIA/bia_sim.py`, `BIA/make_xlsx.py` | Hourly simulation that computes the table, and the script that generates the Excel file |
 | `teoria/teoria_BC_BIA.md` | Theory summary from lectures 10–19 (Cyber-Appunti repo) |
-| `materiale/` | Case (`Story_Carware_cyber_2026.pdf`), slides (`TRG_Cyber_BCG cyberattack_2026_sildes.pdf`), lecture 19 notes |
+| `materiale/` | Everything used for the minor: case and annotated slides 2026, 2025 version (last year's filled BIA), course decks/exercises/standards (`corso_BCM/`), transcripts, notes. Map in `materiale/README.md` |

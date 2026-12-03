@@ -1,0 +1,3 @@
+[deck T8]
+[slide 1]
+recovery time objective, operational resilience approach, if something happens to my primary method i can continue my journey. being prepared is one of the milestone. pen and paper are a contingency measure, backup is a business continuity measure. leverage with third part not attacked is a business continuity solution. business impact analysis, economic, regulatory and reputational impact . testing and simulation are the gold 
